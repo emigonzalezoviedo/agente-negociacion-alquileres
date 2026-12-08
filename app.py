@@ -76,61 +76,67 @@ if uploaded_file is not None:
             # ==================== 1. ALTERNATIVAS DE MERCADO ====================
             st.header("1. Alternativas de mercado en la zona")
             st.markdown(f"**Zona analizada:** {zona} | **Superficie de referencia:** {superficie} m²")
-            
-            # Links reales de búsqueda (se abren en nueva pestaña)
-            zona_slug = zona.lower().replace(" ", "-").replace(",", "").replace(".", "")
-            st.subheader("🔗 Links directos para buscar locales y contactar inmobiliarias")
-            
-            col_link1, col_link2, col_link3 = st.columns(3)
-            with col_link1:
-                st.markdown(f"[**ZonaProp - Locales en {zona}**](https://www.zonaprop.com.ar/locales-comerciales-alquiler-{zona_slug}.html)")
-            with col_link2:
-                st.markdown(f"[**Argenprop - Locales en {zona}**](https://www.argenprop.com/locales-comerciales-alquiler-{zona_slug})")
-            with col_link3:
-                st.markdown(f"[**Mercado Libre - Locales**](https://listado.mercadolibre.com.ar/inmuebles/locales-comerciales/alquiler/{zona_slug})")
-            
-            st.caption("Estos links abren búsquedas actualizadas en los portales principales. Desde ahí se puede ver fotos, precios reales y datos de contacto de las inmobiliarias o dueños.")
-            
-            # Datos orientativos + columna de acción
+            st.warning("Los precios de la tabla son **referencias orientativas** calculadas a partir del monto actual. Para uso empresarial serio, la empleada debe abrir los links de la tabla, verificar locales reales, precios actualizados y contactar a las inmobiliarias o dueños directamente.")
+
+            # Construcción de slugs y links específicos
+            zona_slug = zona.lower().replace(" ", "-").replace(",", "").replace(".", "").strip()
+            precio_bajo = int(monto_actual * 0.80)
+            precio_medio = int(monto_actual * 0.95)
+            precio_alto = int(monto_actual * 1.10)
+
+            # Links reales filtrados (se abren en nueva pestaña)
+            link_zonaprop_bajo = f"https://www.zonaprop.com.ar/locales-comerciales-alquiler-{zona_slug}.html"
+            link_argenprop = f"https://www.argenprop.com/locales-comerciales-alquiler-{zona_slug}"
+            link_meli = f"https://listado.mercadolibre.com.ar/inmuebles/locales-comerciales/alquiler/{zona_slug}"
+
             alternativas = pd.DataFrame({
-                "Opción": ["Local A (más económico)", "Local B (similar)", "Local C (mejor ubicación)", "Local D (dueño directo)", "Mercado promedio zona"],
-                "Precio mensual estimado ($)": [
-                    int(monto_actual * 0.85),
-                    int(monto_actual * 0.95),
-                    int(monto_actual * 1.05),
-                    int(monto_actual * 0.90),
-                    int(monto_actual * 0.97)
+                "Tipo de búsqueda": [
+                    "Locales más económicos",
+                    "Locales en rango similar",
+                    "Locales de mejor ubicación",
+                    "Dueño directo (sin comisión)",
+                    "Búsqueda general en la zona"
                 ],
-                "Observaciones": [
-                    "Menor precio, verificar estado y tránsito",
-                    "Condiciones similares al actual",
-                    "Mayor visibilidad, precio superior",
-                    "Sin comisión inmobiliaria",
-                    "Referencia de portales"
+                "Rango de precio orientativo ($)": [
+                    f"Hasta ${precio_bajo:,.0f}",
+                    f"${precio_bajo:,.0f} – ${precio_medio:,.0f}",
+                    f"${precio_medio:,.0f} – ${precio_alto:,.0f}",
+                    "Variable (filtrar dueño directo)",
+                    f"Desde ${precio_bajo:,.0f}"
                 ],
-                "Ahorro potencial vs actual": [
-                    f"{((monto_actual - monto_actual*0.85)/monto_actual*100):.1f}%",
-                    f"{((monto_actual - monto_actual*0.95)/monto_actual*100):.1f}%",
-                    "Superior",
-                    f"{((monto_actual - monto_actual*0.90)/monto_actual*100):.1f}%",
-                    f"{((monto_actual - monto_actual*0.97)/monto_actual*100):.1f}%"
+                "Ahorro potencial estimado": [
+                    "10–20 %",
+                    "0–10 %",
+                    "Puede ser superior",
+                    "5–15 %",
+                    "Variable"
                 ],
-                "Ver en portales": [
-                    "Usar links de arriba",
-                    "Usar links de arriba",
-                    "Usar links de arriba",
-                    "Usar links de arriba",
-                    "Usar links de arriba"
-                ]
+                "Link ZonaProp": [link_zonaprop_bajo] * 5,
+                "Link Argenprop": [link_argenprop] * 5,
+                "Link Mercado Libre": [link_meli] * 5
             })
-            st.dataframe(alternativas, use_container_width=True, hide_index=True)
-            st.caption("⚠️ Los precios son orientativos. Los **links de arriba** llevan a resultados reales y actualizados para contactar inmobiliarias o dueños directos.")
-            
-            # Gráfico simple
-            fig = px.bar(alternativas, x="Opción", y="Precio mensual estimado ($)", 
-                         title="Comparativo de precios de alternativas",
-                         color="Precio mensual estimado ($)",
-                         color_continuous_scale="Blues")
+
+            # Mostrar tabla con links clickeables
+            st.dataframe(
+                alternativas,
+                use_container_width=True,
+                hide_index=True,
+                column_config={
+                    "Link ZonaProp": st.column_config.LinkColumn("ZonaProp", display_text="Abrir búsqueda"),
+                    "Link Argenprop": st.column_config.LinkColumn("Argenprop", display_text="Abrir búsqueda"),
+                    "Link Mercado Libre": st.column_config.LinkColumn("Mercado Libre", display_text="Abrir búsqueda")
+                }
+            )
+
+            st.caption("Los links abren resultados reales y actualizados en cada portal. Desde ahí se pueden ver fotos, precios vigentes, ubicación exacta y datos de contacto de la inmobiliaria o del dueño.")
+
+            # Gráfico de referencia
+            fig = px.bar(
+                x=["Más económicos", "Rango similar", "Mejor ubicación", "Dueño directo", "Promedio zona"],
+                y=[precio_bajo, precio_medio, precio_alto, int(monto_actual * 0.90), int(monto_actual * 0.97)],
+                title="Rangos de precio orientativos (verificar en portales)",
+                labels={"x": "Tipo de local", "y": "Precio mensual estimado ($)"}
+            )
             st.plotly_chart(fig, use_container_width=True)
 
             # ==================== 2. ANÁLISIS Y SUGERENCIAS CONTRACTUALES ====================
