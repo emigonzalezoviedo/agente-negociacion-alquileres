@@ -77,7 +77,21 @@ if uploaded_file is not None:
             st.header("1. Alternativas de mercado en la zona")
             st.markdown(f"**Zona analizada:** {zona} | **Superficie de referencia:** {superficie} m²")
             
-            # Datos orientativos (en producción integrar con API o scraping de ZonaProp/Argenprop)
+            # Links reales de búsqueda (se abren en nueva pestaña)
+            zona_slug = zona.lower().replace(" ", "-").replace(",", "").replace(".", "")
+            st.subheader("🔗 Links directos para buscar locales y contactar inmobiliarias")
+            
+            col_link1, col_link2, col_link3 = st.columns(3)
+            with col_link1:
+                st.markdown(f"[**ZonaProp - Locales en {zona}**](https://www.zonaprop.com.ar/locales-comerciales-alquiler-{zona_slug}.html)")
+            with col_link2:
+                st.markdown(f"[**Argenprop - Locales en {zona}**](https://www.argenprop.com/locales-comerciales-alquiler-{zona_slug})")
+            with col_link3:
+                st.markdown(f"[**Mercado Libre - Locales**](https://listado.mercadolibre.com.ar/inmuebles/locales-comerciales/alquiler/{zona_slug})")
+            
+            st.caption("Estos links abren búsquedas actualizadas en los portales principales. Desde ahí se puede ver fotos, precios reales y datos de contacto de las inmobiliarias o dueños.")
+            
+            # Datos orientativos + columna de acción
             alternativas = pd.DataFrame({
                 "Opción": ["Local A (más económico)", "Local B (similar)", "Local C (mejor ubicación)", "Local D (dueño directo)", "Mercado promedio zona"],
                 "Precio mensual estimado ($)": [
@@ -92,7 +106,7 @@ if uploaded_file is not None:
                     "Condiciones similares al actual",
                     "Mayor visibilidad, precio superior",
                     "Sin comisión inmobiliaria",
-                    "Referencia de portales (ZonaProp, Argenprop, etc.)"
+                    "Referencia de portales"
                 ],
                 "Ahorro potencial vs actual": [
                     f"{((monto_actual - monto_actual*0.85)/monto_actual*100):.1f}%",
@@ -100,10 +114,17 @@ if uploaded_file is not None:
                     "Superior",
                     f"{((monto_actual - monto_actual*0.90)/monto_actual*100):.1f}%",
                     f"{((monto_actual - monto_actual*0.97)/monto_actual*100):.1f}%"
+                ],
+                "Ver en portales": [
+                    "Usar links de arriba",
+                    "Usar links de arriba",
+                    "Usar links de arriba",
+                    "Usar links de arriba",
+                    "Usar links de arriba"
                 ]
             })
             st.dataframe(alternativas, use_container_width=True, hide_index=True)
-            st.caption("⚠️ Datos orientativos basados en el monto actual. Verificar siempre en tiempo real en portales inmobiliarios (ZonaProp, Argenprop, Mercado Libre).")
+            st.caption("⚠️ Los precios son orientativos. Los **links de arriba** llevan a resultados reales y actualizados para contactar inmobiliarias o dueños directos.")
             
             # Gráfico simple
             fig = px.bar(alternativas, x="Opción", y="Precio mensual estimado ($)", 
